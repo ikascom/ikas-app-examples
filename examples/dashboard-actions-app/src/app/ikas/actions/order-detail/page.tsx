@@ -248,9 +248,9 @@ function OrderDetailActionContent() {
       header: translations.unitPrice,
       align: 'end',
       hideOnMobile: true,
-      cell: (item) => formatMoney(item.finalPrice ? item.finalPrice / item.quantity : 0, order.currencyCode, userLocale),
+      cell: (item) => formatMoney(item.finalPrice, order.currencyCode, userLocale),
     },
-    { id: 'lineTotal', header: translations.lineTotal, align: 'end', cell: (item) => formatMoney(item.finalPrice, order.currencyCode, userLocale) },
+    { id: 'lineTotal', header: translations.lineTotal, align: 'end', cell: (item) => formatMoney((item.finalPrice ?? 0) * item.quantity, order.currencyCode, userLocale) },
   ];
 
   return (
