@@ -4,10 +4,12 @@ import { useEffect, useState, useCallback } from 'react';
 import { TokenHelpers } from '@/helpers/token-helpers';
 import { ApiRequests } from '@/lib/api-requests';
 import HomePage from '../../components/home-page';
+import Loading from '@/components/Loading';
 
 export default function DashboardPage() {
   const [token, setToken] = useState<string | null>(null);
   const [storeName, setStoreName] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
 
   /**
    * Fetches and sets the store name using the provided token.
@@ -34,12 +36,19 @@ export default function DashboardPage() {
           await fetchStoreName(fetchedToken);
         }
       })
-      .catch((error) => console.error('Error initializing dashboard:', error));
+      .catch((error) => console.error('Error initializing dashboard:', error))
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
 
     return () => {
       cancelled = true;
     };
   }, [fetchStoreName]);
+
+  if (isLoading) {
+    return <Loading />;
+  }
 
   // HomePage
   return <HomePage token={token} storeName={storeName} />;
