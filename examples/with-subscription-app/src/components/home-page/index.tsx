@@ -9,9 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 const PERIOD_LABELS: Record<SubscriptionPeriodEnum, string> = {
-  [SubscriptionPeriodEnum.MONTHLY]: 'aylık',
-  [SubscriptionPeriodEnum.YEARLY]: 'yıllık',
-  [SubscriptionPeriodEnum.ONE_TIME]: 'tek seferlik',
+  [SubscriptionPeriodEnum.MONTHLY]: 'Aylık',
+  [SubscriptionPeriodEnum.YEARLY]: 'Yıllık',
+  [SubscriptionPeriodEnum.ONE_TIME]: 'Tek seferlik',
 };
 
 interface HomePageProps {
@@ -20,9 +20,10 @@ interface HomePageProps {
   activeSubscription?: MerchantAppSubscription | null;
 }
 
-function formatPrice(subscription: MerchantAppSubscription) {
-  if (!subscription.currencyCode) return String(subscription.lastPaymentPrice);
-  return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: subscription.currencyCode }).format(subscription.lastPaymentPrice);
+/** The last payment is prorated to the remaining ikas licence, so it is not the plan's monthly or yearly price. */
+function formatLastPayment(subscription: MerchantAppSubscription) {
+  if (!subscription.currencyCode) return String(subscription.lastPaymentPriceWithTax);
+  return new Intl.NumberFormat('tr-TR', { style: 'currency', currency: subscription.currencyCode }).format(subscription.lastPaymentPriceWithTax);
 }
 
 /**
@@ -70,10 +71,8 @@ const HomePage: React.FC<HomePageProps> = ({ token, storeName, activeSubscriptio
                 ...(activeSubscription.lastPaymentDate
                   ? [{ label: 'Son ödeme', value: new Date(activeSubscription.lastPaymentDate).toLocaleDateString('tr-TR') }]
                   : []),
-                {
-                  label: 'Ücret',
-                  value: `${formatPrice(activeSubscription)} / ${PERIOD_LABELS[activeSubscription.lastPaymentPeriod]}`,
-                },
+                { label: 'Son ödeme tutarı (KDV dahil)', value: formatLastPayment(activeSubscription) },
+                { label: 'Ödeme dönemi', value: PERIOD_LABELS[activeSubscription.lastPaymentPeriod] },
               ]}
             />
           </CardContent>

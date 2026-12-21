@@ -7,7 +7,7 @@ Next.js 15 App Router starter for building ikas Admin apps that require a **paid
 - **Next.js 15 + App Router** with React 19 and TypeScript
 - **OAuth for ikas**: end-to-end flow (authorize → callback → session/JWT)
 - **Merchant licence gating**: dashboard access requires an active `appSubscription`
-- **Payment webhook**: receives and processes ikas payment status callbacks (`PAID`, `PAYMENT_FAILED`, `WAITING_FOR_PAYMENT`)
+- **Payment webhook**: verifies and processes ikas payment status callbacks (`PAID`, `PAYMENT_FAILED`, `WAITING_FOR_PAYMENT`)
 - **Admin GraphQL client**: `@ikas/admin-api-client` with codegen
 - **Prisma (SQLite)**: persists OAuth tokens via `AuthTokenManager`
 - **Tailwind CSS v4 + shadcn/ui** components
@@ -66,7 +66,7 @@ src/
 │     └─ manager.ts                         # CRUD with Prisma
 │
 └─ types/
-   └─ subscription.ts                       # MerchantAppSubscription + webhook types
+   └─ subscription.ts                       # MerchantAppSubscription type
 ```
 
 ## 🛠️ Setup
@@ -158,15 +158,18 @@ This starter demonstrates how to require an active paid subscription before gran
 
 1. After OAuth succeeds the user lands on `/dashboard`.
 2. On mount, the dashboard calls `ApiRequests.ikas.getMerchantLicence(token)` which hits `GET /api/ikas/get-merchant-licence`.
-3. The API route runs `ikasClient.queries.getMerchantLicence()` and returns the merchant's licence including `appSubscriptions`.
-4. The client searches for an active (non-deleted) `appSubscription`:
-   - **Found** → render the dashboard with plan name, status, price, period, and last payment date.
+3. The API route runs `ikasClient.queries.getMerchantLicence()` and returns the merchant's licence together with `activeSubscription` (not `REMOVED` and not deleted; cancelled subscriptions keep access while they are `WILL_BE_REMOVED`).
+4. The client checks `activeSubscription`:
+   - **Found** → render the dashboard with plan name, status, last payment amount, period, and last payment date.
    - **Not found** → redirect to `/subscription`, which prompts the merchant to purchase a licence via the **Manage** button in the ikas admin.
+   - **Check failed** → show an error with a retry button; access is not granted.
+5. `GET /api/ikas/get-merchant` repeats the check on the server and returns 403 without an active subscription. Do the same in every route that serves paid features.
 
 ### Relevant files
 
 - `src/app/api/ikas/get-merchant-licence/route.ts` — JWT-gated endpoint that calls `getMerchantLicence`.
-- `src/app/dashboard/page.tsx` — performs the `checkSubscription` gate.
+- `src/lib/subscription.ts` — `findActiveSubscription`, the single definition of an active subscription.
+- `src/app/dashboard/page.tsx` — redirects or shows the dashboard based on `activeSubscription`.
 - `src/app/subscription/page.tsx` — "No Active Licence" fallback UI.
 - `src/components/home-page/index.tsx` — renders the active subscription card.
 - `src/types/subscription.ts` — `MerchantAppSubscription` type derived from generated GraphQL.
@@ -179,15 +182,19 @@ Payload shape (`IkasWebhook`):
 
 ```ts
 {
-  scope: string;        // e.g. "store/appPayment/update"
+  id: string;
+  createdAt: string;
+  scope: string;           // "store/app/payment"
   merchantId: string;
-  data: string;         // JSON string — parse to WebhookPaymentData
+  authorizedAppId: string;
+  signature: string;       // HMAC-SHA256(data, CLIENT_SECRET), hex
+  data: string;            // JSON string — parse to IWebhookStoreAppPaymentData
 }
 ```
 
-`WebhookPaymentData` fields: `paymentStatus`, `subscriptionKey`, `merchantId`, `paymentId?`, `paymentDate?`.
+Both types come from `@ikas/admin-api-client`. The payment is in `data.merchantAppPayment` (`id`, `status`, `storeAppListingSubscriptionKey`, ...).
 
-Handled statuses: `PAID`, `PAYMENT_FAILED`, `WAITING_FOR_PAYMENT`. The default handler logs the event; extend the `switch` in `src/app/api/webhooks/payment/route.ts` to persist state, notify users, or toggle feature access in your own data model.
+Requests with an invalid signature get a 401, and scopes other than `store/app/payment` are acknowledged and ignored. Handled statuses: `PAID`, `PAYMENT_FAILED`, `WAITING_FOR_PAYMENT`. The default handler logs the event; extend the `switch` in `src/app/api/webhooks/payment/route.ts` to persist state, notify users, or refresh the subscription with `getMerchantLicence`, which is the source of truth for access.
 
 ## 🔑 Auth and API Calls
 
@@ -242,7 +249,7 @@ pnpm prisma:studio
 - Use the short-lived JWT for browser → server auth; server uses stored OAuth tokens.
 - `onCheckToken` auto-refreshes tokens server-side.
 - OAuth callback uses HMAC-SHA256 signature validation to verify authorization code authenticity before token exchange.
-- The payment webhook endpoint is intentionally public; if you extend it to mutate business state, validate the payload origin (e.g. via shared secret / signature) before trusting it.
+- The payment webhook endpoint is public, so it verifies the ikas signature before reading the payload.
 
 ## 📝 License
 

@@ -74,6 +74,7 @@ export type GetMerchantLicenceQueryData = {
   storeAppListingSubscriptionId: string;
   storeAppListingSubscriptionKey: string;
   appPaymentKey?: string;
+  status: MerchantSubscriptionStatusEnum;
   merchantAppPaymentId?: string;
   authorizedAppId?: string;
   addedDate?: number;
@@ -144,6 +145,7 @@ export class GeneratedQueries {
         storeAppListingSubscriptionId
         storeAppListingSubscriptionKey
         appPaymentKey
+        status
         merchantAppPaymentId
         authorizedAppId
         addedDate
@@ -173,4 +175,10 @@ export class ikasAdminGraphQLAPIClient<TokenData> extends BaseGraphQLAPIClient<T
     super(options);
     this.queries = new GeneratedQueries(this);
   }
+}
+
+export enum MerchantSubscriptionStatusEnum {
+  ACTIVE = "ACTIVE",
+  REMOVED = "REMOVED",
+  WILL_BE_REMOVED = "WILL_BE_REMOVED"
 }
