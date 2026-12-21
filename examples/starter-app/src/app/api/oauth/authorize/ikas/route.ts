@@ -1,6 +1,7 @@
 import { config } from '@/globals/config';
 import { getRedirectUri } from '@/helpers/api-helpers';
 import { getSession, setSession } from '@/lib/session';
+import { isValidStoreName } from '@/lib/store-name';
 import { validateRequest } from '@/lib/validation';
 import { OAuthAPI } from '@ikas/admin-api-client';
 import { NextRequest, NextResponse } from 'next/server';
@@ -8,7 +9,7 @@ import z from 'zod';
 
 // Validation schemas
 const authorizeSchema = z.object({
-  storeName: z.string().min(1, 'storeName is required'),
+  storeName: z.string().min(1, 'storeName is required').refine(isValidStoreName, 'storeName is invalid'),
 });
 
 /**
