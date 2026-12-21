@@ -1,5 +1,6 @@
 import { config } from '@/globals/config';
 import { getSession, setSession } from '@/lib/session';
+import { isValidStoreName } from '@/lib/store-name';
 import { validateRequest } from '@/lib/validation';
 import { OAuthAPI } from '@ikas/admin-api-client';
 import { getIkas, getRedirectUri } from '@/helpers/api-helpers';
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
         redirect_uri: getRedirectUri(request.headers.get('host')!),
       },
       {
-        storeName: (session.storeName || 'api') as string,
+        storeName: isValidStoreName(session.storeName) ? session.storeName : 'api',
       },
     );
 

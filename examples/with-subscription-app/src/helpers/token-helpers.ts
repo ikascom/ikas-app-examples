@@ -4,6 +4,20 @@ import type { useRouter } from 'next/navigation';
 /** Key used for storing tokens in session storage */
 const TOKEN_KEY = 'token';
 
+/** Admin panel URL template; `{storeName}` is the store's subdomain */
+const ADMIN_URL = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://{storeName}.myikas.com/admin';
+
+/** Checks that a URL points to the store's ikas admin panel. */
+function isAdminUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const storeName = url.hostname.split('.')[0];
+    return url.origin === new URL(ADMIN_URL.replace('{storeName}', storeName)).origin;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Utility class for managing authentication tokens in ikas applications.
  * 
@@ -98,9 +112,9 @@ export class TokenHelpers {
     router: ReturnType<typeof useRouter>, 
     params: URLSearchParams
   ): Promise<void> => {
-    // Check if all required OAuth callback parameters are present
+    // Check if all required OAuth callback parameters are present and valid
     const hasRequiredParams = params.has('token') && 
-                             params.has('redirectUrl') && 
+                             isAdminUrl(params.get('redirectUrl') ?? '') &&
                              params.has('authorizedAppId');
     
     if (hasRequiredParams) {
@@ -122,7 +136,7 @@ export class TokenHelpers {
       throw 'redirectUrl-called';
     }
     
-    // Missing required parameters - redirect to authorization page
+    // Missing or invalid parameters - redirect to authorization page
     await router.push('/authorize-store');
   };
 }
