@@ -216,7 +216,7 @@ To use this endpoint with the ikas platform:
 
 1. Register your app action in the ikas app configuration
 2. Set the action method to `API` (not `IFRAME`)
-3. Configure the action URL to point to: `https://your-app-domain.com/api/actions/order-detail`
+3. Configure the action URL to point to: `https://your-app-domain.com/api/ikas/actions/order-detail`
 4. Set the action type appropriately (e.g., for order actions)
 
 The ikas platform will:
