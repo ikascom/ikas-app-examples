@@ -150,7 +150,7 @@ export async function POST(request: NextRequest) {
           console.log(`\n--- Order ${index + 1} of ${idList.length} ---`);
           console.log('Order ID:', order.id);
           console.log('Order Number:', order.orderNumber);
-          console.log('Order Date:', order.orderedAt ? new Date(order.orderedAt * 1000).toISOString() : 'N/A');
+          console.log('Order Date:', order.orderedAt ? new Date(order.orderedAt).toISOString() : 'N/A');
           console.log('Order Status:', order.status);
           console.log('Payment Status:', order.orderPaymentStatus);
           console.log('Total Amount:', order.totalFinalPrice, order.currencyCode);

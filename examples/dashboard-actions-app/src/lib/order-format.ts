@@ -17,7 +17,7 @@ export function formatMoney(amount: number | undefined, currencyCode: string, lo
 
 export function formatOrderDate(orderedAt: number | undefined, locale: string): string {
   if (!orderedAt) return '';
-  return new Date(orderedAt * 1000).toLocaleDateString(toIntlLocale(locale), {
+  return new Date(orderedAt).toLocaleDateString(toIntlLocale(locale), {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
