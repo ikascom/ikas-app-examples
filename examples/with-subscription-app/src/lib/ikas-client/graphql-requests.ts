@@ -35,6 +35,7 @@ export const GET_MERCHANT_LICENCE = gql`
         storeAppListingSubscriptionId
         storeAppListingSubscriptionKey
         appPaymentKey
+        status
         merchantAppPaymentId
         authorizedAppId
         addedDate

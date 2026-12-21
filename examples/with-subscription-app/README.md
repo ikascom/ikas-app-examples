@@ -158,15 +158,18 @@ This starter demonstrates how to require an active paid subscription before gran
 
 1. After OAuth succeeds the user lands on `/dashboard`.
 2. On mount, the dashboard calls `ApiRequests.ikas.getMerchantLicence(token)` which hits `GET /api/ikas/get-merchant-licence`.
-3. The API route runs `ikasClient.queries.getMerchantLicence()` and returns the merchant's licence including `appSubscriptions`.
-4. The client searches for an active (non-deleted) `appSubscription`:
-   - **Found** → render the dashboard with plan name, status, price, period, and last payment date.
+3. The API route runs `ikasClient.queries.getMerchantLicence()` and returns the merchant's licence together with `activeSubscription` (not `REMOVED` and not deleted; cancelled subscriptions keep access while they are `WILL_BE_REMOVED`).
+4. The client checks `activeSubscription`:
+   - **Found** → render the dashboard with plan name, status, last payment amount, period, and last payment date.
    - **Not found** → redirect to `/subscription`, which prompts the merchant to purchase a licence via the **Manage** button in the ikas admin.
+   - **Check failed** → show an error with a retry button; access is not granted.
+5. `GET /api/ikas/get-merchant` repeats the check on the server and returns 403 without an active subscription. Do the same in every route that serves paid features.
 
 ### Relevant files
 
 - `src/app/api/ikas/get-merchant-licence/route.ts` — JWT-gated endpoint that calls `getMerchantLicence`.
-- `src/app/dashboard/page.tsx` — performs the `checkSubscription` gate.
+- `src/lib/subscription.ts` — `findActiveSubscription`, the single definition of an active subscription.
+- `src/app/dashboard/page.tsx` — redirects or shows the dashboard based on `activeSubscription`.
 - `src/app/subscription/page.tsx` — "No Active Licence" fallback UI.
 - `src/components/home-page/index.tsx` — renders the active subscription card.
 - `src/types/subscription.ts` — `MerchantAppSubscription` type derived from generated GraphQL.
