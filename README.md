@@ -59,6 +59,10 @@ A collection of example applications and starter templates for building ikas Adm
 
 **[Get Started →](./examples/dashboard-actions-app/README.md)** | **[App Actions Guide →](./examples/dashboard-actions-app/APP_ACTIONS_GUIDE.md)**
 
+### [Order pairs](./examples/order-pairs/)
+
+Find variants that appear together in selected orders. Save the report request, close the calling process and read the result later. Try it locally with synthetic data.
+
 ## 🛠️ Quick Start
 
 ### Prerequisites
